@@ -1,6 +1,6 @@
-# Pokémon Battle Arena (Hit/Miss Spinner & Conditions)
+# Pokémon Kid Battle
 
-A simple, zero-dependency local web game for two players to build Pokémon teams and battle turn-by-turn.
+A little just-for-fun, zero-dependency local web app built for me to play simple turn-by-turn Pokémon battles with my kids.
 
 ## Features
 - **Two customizable teams & PokéAPI picker**: Type each player's trainer name, search from all 1,025 Pokémon (sourced from PokéAPI with cached autocomplete + thumbnails), type custom names, or tap `🎲` to add a random Pokémon.
@@ -35,3 +35,6 @@ No installation or build step is needed:
    make open
    ```
    Or double-click `index.html` to open it in any browser.
+
+## Disclaimer
+This is an unofficial, non-commercial personal project made just for fun to play at home with my kids. Pokémon and all related names, characters, imagery, and trademarked material belong solely to their respective rights holders (Nintendo, Game Freak, and The Pokémon Company). No copyrighted assets are bundled in this repository; names and thumbnails are loaded at runtime via [PokéAPI](https://pokeapi.co/).
