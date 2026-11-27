@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pokémon Team Battle — 10 HP, Conditions &amp; Spinner</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">⚡</span>
+        <div>
+          <h1>Pokémon Battle Arena</h1>
+          <p class="subtitle">10 HP • 1 Action per Turn (Attack, Condition, or Reorder)</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="rematch-btn" class="btn btn-secondary" type="button" title="Heal all Pokémon back to 10 HP, clear conditions, and restart">
+          🔄 Rematch (Heal All)
+        </button>
+        <button id="reset-btn" class="btn btn-ghost" type="button" title="Clear both teams and start fresh">
+          🗑️ New Game
+        </button>
+      </div>
+    </header>
+
+    <main class="arena-grid">
+      <!-- TEAM 1 PANEL -->
+      <section class="team-panel team-1" id="team-panel-0" aria-label="Team 1">
+        <div class="team-header">
+          <div class="team-title-row">
+            <span class="team-dot" aria-hidden="true"></span>
+            <input
+              id="team-name-0"
+              class="team-name-input"
+              type="text"
+              maxlength="24"
+              placeholder="Trainer 1 name..."
+              aria-label="Team 1 trainer name"
+              value="Team 1"
+            />
+          </div>
+          <div class="team-score-pills" id="team-stats-0"></div>
+          <div class="trainer-memory-bar">
+            <button id="save-team-btn-0" class="btn btn-memory" type="button" title="Save this team under the trainer's name">
+              💾 Save Team
+            </button>
+            <div class="saved-dropdown-wrap">
+              <button
+                id="load-team-btn-0"
+                class="btn btn-memory"
+                type="button"
+                aria-expanded="false"
+                aria-controls="saved-teams-menu-0"
+              >
+                📂 Load Trainer
+              </button>
+              <div class="saved-teams-menu hidden" id="saved-teams-menu-0" role="menu" aria-label="Saved trainer teams"></div>
+            </div>
+          </div>
+        </div>
+
+        <form class="add-form" id="add-form-0" autocomplete="off">
+          <div class="add-input-wrap">
+            <input
+              id="add-input-0"
+              class="text-input"
+              type="text"
+              maxlength="28"
+              placeholder="Search or type Pokémon..."
+              aria-label="Add Pokémon to Team 1"
+              aria-autocomplete="list"
+              aria-controls="autocomplete-0"
+              aria-expanded="false"
+            />
+            <ul class="autocomplete-list hidden" id="autocomplete-0" role="listbox" aria-label="Pokémon suggestions for Team 1"></ul>
+          </div>
+          <button class="btn btn-team-1" type="submit">+ Add</button>
+          <button id="random-btn-0" class="btn btn-icon-secondary" type="button" title="Add a random Pokémon to Team 1" aria-label="Add random Pokémon to Team 1">🎲</button>
+        </form>
+
+        <div class="switch-banner hidden" id="switch-banner-0" role="alert">
+          💥 Knocked out! Pick your next Pokémon below:
+        </div>
+
+        <ul class="roster-list" id="roster-0" aria-label="Team 1 Pokémon roster"></ul>
+      </section>
+
+      <!-- CENTER BATTLE STAGE -->
+      <section class="battle-stage" aria-label="Battle Arena">
+        <div class="turn-header">
+          <div class="turn-pill" id="turn-pill">Turn 1</div>
+          <div class="turn-owner" id="turn-owner">Add Pokémon to both teams</div>
+          <button
+            id="swap-starter-btn"
+            class="btn-link hidden"
+            type="button"
+            title="Switch which team goes first"
+          >
+            ⇄ Switch who goes first
+          </button>
+        </div>
+
+        <!-- ACTIVE MATCHUP CARDS -->
+        <div class="matchup-box">
+          <div class="active-slot team-1-slot" id="active-slot-0">
+            <div class="slot-role" id="slot-role-0">Team 1</div>
+            <div class="slot-avatar" id="slot-avatar-0" aria-hidden="true"></div>
+            <div class="slot-name" id="slot-name-0">No Pokémon</div>
+            <div class="hp-meter" id="slot-hp-0" aria-label="Team 1 active HP"></div>
+            <div class="slot-meta" id="slot-meta-0">Add a Pokémon to battle</div>
+            <div class="slot-status-badges" id="slot-statuses-0" aria-label="Team 1 active status conditions"></div>
+            <div class="slot-action-label" id="slot-action-label-0"></div>
+            <div class="condition-controls" id="conditions-0" aria-label="Team 1 condition actions"></div>
+          </div>
+
+          <div class="vs-badge" aria-hidden="true">VS</div>
+
+          <div class="active-slot team-2-slot" id="active-slot-1">
+            <div class="slot-role" id="slot-role-1">Team 2</div>
+            <div class="slot-avatar" id="slot-avatar-1" aria-hidden="true"></div>
+            <div class="slot-name" id="slot-name-1">No Pokémon</div>
+            <div class="hp-meter" id="slot-hp-1" aria-label="Team 2 active HP"></div>
+            <div class="slot-meta" id="slot-meta-1">Add a Pokémon to battle</div>
+            <div class="slot-status-badges" id="slot-statuses-1" aria-label="Team 2 active status conditions"></div>
+            <div class="slot-action-label" id="slot-action-label-1"></div>
+            <div class="condition-controls" id="conditions-1" aria-label="Team 2 condition actions"></div>
+          </div>
+        </div>
+
+        <!-- SPINNER & RESULT STAGE -->
+        <div class="spinner-stage" id="result-stage" aria-live="polite">
+          <div class="odds-strip" id="odds-strip">
+            <span class="odds-pill" id="odds-rate-pill">Hit Rate: 50%</span>
+            <span class="odds-pill skip-pill hidden" id="odds-skip-pill">⚡ Turn Skipped</span>
+            <span class="odds-pill advantage hidden" id="odds-adv-pill">❄️ Advantage: 2 Spins</span>
+            <span class="odds-pill burn-pill hidden" id="odds-burn-pill">🔥 Burn: -1 HP this turn</span>
+            <span class="odds-pill poison-pill hidden" id="odds-poison-pill">☠️ Poison: -1 HP this turn</span>
+          </div>
+
+          <div class="spinner-container">
+            <div class="spinner-pointer" aria-hidden="true">▼</div>
+            <div class="spinner-wheel-frame">
+              <svg
+                id="spinner-wheel"
+                class="spinner-wheel"
+                viewBox="0 0 200 200"
+                role="img"
+                aria-label="Hit or Miss Spinner Wheel"
+              >
+                <!-- 4 Quadrants: Q0 (0-90), Q1 (90-180), Q2 (180-270), Q3 (270-360) -->
+                <path id="wedge-0" d="M 100 100 L 100 4 A 96 96 0 0 1 196 100 Z" class="wedge-hit" />
+                <path id="wedge-1" d="M 100 100 L 196 100 A 96 96 0 0 1 100 196 Z" class="wedge-miss" />
+                <path id="wedge-2" d="M 100 100 L 100 196 A 96 96 0 0 1 4 100 Z" class="wedge-hit" />
+                <path id="wedge-3" d="M 100 100 L 4 100 A 96 96 0 0 1 100 4 Z" class="wedge-miss" />
+
+                <!-- Divider lines -->
+                <line x1="100" y1="4" x2="100" y2="196" class="wedge-divider" />
+                <line x1="4" y1="100" x2="196" y2="100" class="wedge-divider" />
+
+                <!-- Labels rotated inside each quadrant -->
+                <text id="wedge-label-0" x="142" y="64" class="wedge-text" transform="rotate(45 142 64)">HIT</text>
+                <text id="wedge-label-1" x="142" y="142" class="wedge-text" transform="rotate(135 142 142)">MISS</text>
+                <text id="wedge-label-2" x="58" y="142" class="wedge-text" transform="rotate(225 58 142)">HIT</text>
+                <text id="wedge-label-3" x="58" y="64" class="wedge-text" transform="rotate(315 58 64)">MISS</text>
+
+                <!-- Outer ring & center hub -->
+                <circle cx="100" cy="100" r="96" class="wheel-rim" />
+                <circle cx="100" cy="100" r="22" class="wheel-hub" />
+                <text x="100" y="106" class="wheel-hub-icon">⚡</text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="result-badge neutral" id="result-badge">50% Hit • 50% Miss</div>
+          <p class="result-detail" id="result-detail">
+            Add at least one Pokémon to each team, then spin to attack!
+          </p>
+        </div>
+
+        <!-- VICTORY BANNER -->
+        <div class="victory-banner hidden" id="victory-banner" role="alert">
+          <div class="victory-trophy" id="victory-trophy" aria-hidden="true">🏆</div>
+          <h2 id="victory-title">Winner!</h2>
+          <p id="victory-summary"></p>
+          <div class="victory-actions">
+            <button id="victory-rematch-btn" class="btn btn-primary" type="button">
+              🔄 Play Again (Heal All)
+            </button>
+            <button id="victory-new-btn" class="btn btn-secondary" type="button">
+              ✨ New Teams
+            </button>
+          </div>
+        </div>
+
+        <!-- START BATTLE BAR (SETUP PHASE) -->
+        <div class="start-battle-bar" id="start-battle-bar">
+          <button id="start-battle-btn" class="btn btn-start" type="button" disabled>
+            ⚔️ Start Battle!
+          </button>
+        </div>
+
+        <!-- TURN CONTROLS -->
+        <div class="controls-bar hidden" id="controls-bar">
+          <button id="roll-btn" class="btn btn-roll" type="button" disabled>
+            🎯 Spin Hit or Miss
+          </button>
+          <button id="next-turn-btn" class="btn btn-next" type="button" disabled>
+            Next Turn →
+          </button>
+        </div>
+
+        <!-- BATTLE LOG -->
+        <div class="log-card">
+          <div class="log-header">
+            <h2>Battle Log</h2>
+            <span class="log-summary" id="log-summary">0 attacks</span>
+          </div>
+          <ol class="battle-log" id="battle-log"></ol>
+        </div>
+      </section>
+
+      <!-- TEAM 2 PANEL -->
+      <section class="team-panel team-2" id="team-panel-1" aria-label="Team 2">
+        <div class="team-header">
+          <div class="team-title-row">
+            <span class="team-dot" aria-hidden="true"></span>
+            <input
+              id="team-name-1"
+              class="team-name-input"
+              type="text"
+              maxlength="24"
+              placeholder="Trainer 2 name..."
+              aria-label="Team 2 trainer name"
+              value="Team 2"
+            />
+          </div>
+          <div class="team-score-pills" id="team-stats-1"></div>
+          <div class="trainer-memory-bar">
+            <button id="save-team-btn-1" class="btn btn-memory" type="button" title="Save this team under the trainer's name">
+              💾 Save Team
+            </button>
+            <div class="saved-dropdown-wrap">
+              <button
+                id="load-team-btn-1"
+                class="btn btn-memory"
+                type="button"
+                aria-expanded="false"
+                aria-controls="saved-teams-menu-1"
+              >
+                📂 Load Trainer
+              </button>
+              <div class="saved-teams-menu hidden" id="saved-teams-menu-1" role="menu" aria-label="Saved trainer teams"></div>
+            </div>
+          </div>
+        </div>
+
+        <form class="add-form" id="add-form-1" autocomplete="off">
+          <div class="add-input-wrap">
+            <input
+              id="add-input-1"
+              class="text-input"
+              type="text"
+              maxlength="28"
+              placeholder="Search or type Pokémon..."
+              aria-label="Add Pokémon to Team 2"
+              aria-autocomplete="list"
+              aria-controls="autocomplete-1"
+              aria-expanded="false"
+            />
+            <ul class="autocomplete-list hidden" id="autocomplete-1" role="listbox" aria-label="Pokémon suggestions for Team 2"></ul>
+          </div>
+          <button class="btn btn-team-2" type="submit">+ Add</button>
+          <button id="random-btn-1" class="btn btn-icon-secondary" type="button" title="Add a random Pokémon to Team 2" aria-label="Add random Pokémon to Team 2">🎲</button>
+        </form>
+
+        <div class="switch-banner hidden" id="switch-banner-1" role="alert">
+          💥 Knocked out! Pick your next Pokémon below:
+        </div>
+
+        <ul class="roster-list" id="roster-1" aria-label="Team 2 Pokémon roster"></ul>
+      </section>
+    </main>
+  </div>
+
+  <!-- CONFIRMATION MODAL -->
+  <div class="modal-backdrop hidden" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+    <div class="modal-card">
+      <div class="modal-icon" id="confirm-icon" aria-hidden="true">🔄</div>
+      <h2 id="confirm-title">Switch Pokémon?</h2>
+      <p id="confirm-message"></p>
+      <div class="modal-actions">
+        <button id="confirm-cancel-btn" class="btn btn-secondary" type="button">
+          Cancel
+        </button>
+        <button id="confirm-ok-btn" class="btn btn-primary" type="button">
+          Yes, Use My Turn
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
